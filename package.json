@@ -54,6 +54,10 @@
       "!**/registerServiceWorker.js",
       "!**/node_modules/"
     ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "\\.visual\\.spec\\.ts$"
+    ],
     "testEnvironment": "jsdom",
     "moduleNameMapper": {
       "^.+\\.svg$": "jest-svg-transformer",

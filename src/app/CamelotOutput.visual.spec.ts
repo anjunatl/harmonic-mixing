@@ -1,4 +1,12 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
+
+const chooseKey = async (page: Page, key: string) => {
+  const keyNumber = key.slice(0, -1);
+  const keyLetter = key.slice(-1);
+
+  await page.locator(`button[camelotletter="${keyLetter}"]`).click();
+  await page.locator(`button[camelotnumber="${keyNumber}"]`).click();
+};
 
 test.describe('CamelotOutput Visual Tests', () => {
   test('should render empty state correctly', async ({ page }) => {
@@ -7,9 +15,9 @@ test.describe('CamelotOutput Visual Tests', () => {
     // Wait for the app to load
     await page.waitForSelector('.HarmonicMixer');
     
-    // The CamelotOutput should show empty state message
-    const emptyOutput = page.locator('.CamelotOutput.empty');
-    await expect(emptyOutput).toBeVisible();
+    // Output is not rendered until a key is selected
+    const output = page.locator('.CamelotOutput');
+    await expect(output).toHaveCount(0);
     
     // Take a screenshot of the empty state
     await expect(page).toHaveScreenshot('camelot-output-empty.png');
@@ -21,9 +29,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     // Wait for the app to load
     await page.waitForSelector('.HarmonicMixer');
     
-    // Select a key (12A)
-    const key12A = page.locator('button, [role="button"]').filter({ hasText: /12A/ }).first();
-    await key12A.click({ force: true });
+    await chooseKey(page, '12A');
     
     // Wait for the output table to render
     const table = page.locator('.CamelotOutput table');
@@ -43,9 +49,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     // Wait for the app to load
     await page.waitForSelector('.HarmonicMixer');
     
-    // Select a key (1A)
-    const key1A = page.locator('button, [role="button"]').filter({ hasText: /^1A$/ }).first();
-    await key1A.click({ force: true });
+    await chooseKey(page, '1A');
     
     // Wait for the output table to render
     const table = page.locator('.CamelotOutput table');
@@ -61,9 +65,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     // Wait for the app to load
     await page.waitForSelector('.HarmonicMixer');
     
-    // Select a key (6B)
-    const key6B = page.locator('button, [role="button"]').filter({ hasText: /6B/ }).first();
-    await key6B.click({ force: true });
+    await chooseKey(page, '6B');
     
     // Wait for the output table to render
     const table = page.locator('.CamelotOutput table');
@@ -78,10 +80,8 @@ test.describe('CamelotOutput Visual Tests', () => {
     
     // Wait for the app to load
     await page.waitForSelector('.HarmonicMixer');
-    
-    // Select any key to populate the output
-    const anyKey = page.locator('button, [role="button"]').filter({ hasText: /5A/ }).first();
-    await anyKey.click({ force: true });
+
+    await chooseKey(page, '5A');
     
     // Wait for results
     await page.waitForSelector('tr.result');
@@ -109,9 +109,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     // Wait for the app to load
     await page.waitForSelector('.HarmonicMixer');
     
-    // Test with key 2B
-    let key = page.locator('button, [role="button"]').filter({ hasText: /^2B$/ }).first();
-    await key.click({ force: true });
+    await chooseKey(page, '2B');
     await page.waitForSelector('tr.result');
     
     // Get color of a segment cell

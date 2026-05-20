@@ -16,10 +16,17 @@ Development
 * `npm run build` to get a production build
 * `npm run test` to run the Jest unit tests in watch mode
 
-## Tests
+## Unit Tests
 
 * `npm run ci` to run the Jest unit tests & generate a code coverage report
 * `npm run coverage` to see the code coverage report
+
+## Browser Tests
+
+* `npx playwright install` to install Playwright test browsers
+* `npm run test:visual` to run Playwright tests
+* `npm run test:visual:ui` to run Playwright tests with Playwright viewer
+* `npm run test:visual:update` to update Playwright screenshots used for verification
 
 ## Todo
 

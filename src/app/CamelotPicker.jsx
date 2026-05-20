@@ -44,6 +44,7 @@ const CamelotPicker = (props) => {
     numericButtons.push(
       <button
         className={(number === counter ? 'btn btn-light' : 'btn btn-secondary') + ' segment-' + counter + letter}
+        role='button'
         key={counter}
         onClick={partial(numberHandler, counter)}
         camelotnumber={counter}>
@@ -59,6 +60,7 @@ const CamelotPicker = (props) => {
     letterButtons.push(
       <button
         className={letter === displayLetter ? 'btn btn-light' : 'btn btn-secondary'}
+        role='button'
         key={index}
         onClick={partial(letterHandler, displayLetter)}
         camelotletter={displayLetter}>
