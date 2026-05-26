@@ -1,14 +1,9 @@
 import React, { useState } from 'react'
 import CamelotPicker from './CamelotPicker'
 import CamelotOutput from './CamelotOutput'
+import CircleOfFifths from './CircleOfFifths'
 import './HarmonicMixer.css'
-  
-// export interface IHarmonicMixerProps {
 
-// } 
-
-
-// const HarmonicMixer: IHarmonicMixer = (props: IHarmonicMixerProps) => {
 const HarmonicMixer = (props) => {
 
   const [camelotKey, setCamelotKey] = useState(null);
@@ -16,13 +11,6 @@ const HarmonicMixer = (props) => {
   const updateKey = (camelotState) => {
     setCamelotKey(camelotState);
   }
-
-  // todo - create & integrate a circle of fifths chart with nivo 
-  // https://nivo.rocks/storybook/?path=/story/sunburst--with-custom-child-colors 
-  // todo - hide arc link labels, show arc labels, change key by clicking on chart
-  // todo - add a border around the active circle segment
-  // todo - try to add the updated color scheme from mixedinkey
-  // todo - when a mix is active, gray out the non-mix segments
 
   return (
     <div className="HarmonicMixer container-fluid">
@@ -36,6 +24,11 @@ const HarmonicMixer = (props) => {
       <div className="row">
         <div className="col HarmonicMixer-camelot-picker">
           <CamelotPicker camelotKey={camelotKey} onKeyChange={updateKey}></CamelotPicker>
+        </div>
+      </div>
+      <div className="row">
+        <div className="col HarmonicMixer-circle-of-fifths">
+          <CircleOfFifths camelotKey={camelotKey} onKeyChange={updateKey} />
         </div>
       </div>
       {camelotKey !== null && (

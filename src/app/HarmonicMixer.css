@@ -1,4 +1,4 @@
-.HarmonicMixer-header, .HarmonicMixer-camelot-picker, .HarmonicMixer-camelot-output {
+.HarmonicMixer-header, .HarmonicMixer-camelot-picker, .HarmonicMixer-camelot-output, .HarmonicMixer-circle-of-fifths {
   display: flex;
   justify-content: center;
 }
