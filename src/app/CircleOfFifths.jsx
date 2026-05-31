@@ -35,37 +35,43 @@ const SUNBURST_DATA = {
 
 // Context lets module-level layer components read the active key without
 // rebuilding the layers array on every key change (which causes remounting).
-const CircleContext = createContext({ camelotKey: null })
+const CircleContext = createContext({ camelotKey: null, compatibleKeys: null })
 
 // Nivo renders custom layers outside its centered <g>, so we need centerX/centerY
 // to translate back into the correct coordinate space.
 
-const LabelsLayer = ({ nodes, centerX, centerY }) => (
-  <g transform={`translate(${centerX},${centerY})`}>
-    {nodes
-      .filter(n => n.depth > 0)
-      .map(node => {
-        const { startAngle, endAngle, innerRadius, outerRadius } = node.arc
-        const midAngle = (startAngle + endAngle) / 2
-        const midRadius = (innerRadius + outerRadius) / 2
-        const x = Math.sin(midAngle) * midRadius
-        const y = -Math.cos(midAngle) * midRadius
-        const key = node.data.camelotKey
-        const chromatic = NoteMapping.getChromaticNotationFromCamelotSignature(key)
+const LabelsLayer = ({ nodes, centerX, centerY }) => {
+  const { compatibleKeys } = useContext(CircleContext)
+  return (
+    <g transform={`translate(${centerX},${centerY})`}>
+      {nodes
+        .filter(n => n.depth > 0)
+        .map(node => {
+          const { startAngle, endAngle, innerRadius, outerRadius } = node.arc
+          const midAngle = (startAngle + endAngle) / 2
+          const midRadius = (innerRadius + outerRadius) / 2
+          const x = Math.sin(midAngle) * midRadius
+          const y = -Math.cos(midAngle) * midRadius
+          const key = node.data.camelotKey
+          const chromatic = NoteMapping.getChromaticNotationFromCamelotSignature(key)
+          const isGray = compatibleKeys !== null && !compatibleKeys.has(key)
+          const primaryColor = isGray ? '#fff' : '#111'
+          const secondaryColor = isGray ? 'rgba(255,255,255,0.8)' : '#333'
 
-        return (
-          <text key={key} textAnchor="middle" style={{ pointerEvents: 'none', userSelect: 'none' }}>
-            <tspan x={x} y={y} dy="-0.55em" style={{ fill: '#111', fontSize: 11, fontWeight: 700 }}>
-              {chromatic}
-            </tspan>
-            <tspan x={x} dy="1.2em" style={{ fill: '#333', fontSize: 9 }}>
-              {key}
-            </tspan>
-          </text>
-        )
-      })}
-  </g>
-)
+          return (
+            <text key={key} textAnchor="middle" style={{ pointerEvents: 'none', userSelect: 'none' }}>
+              <tspan x={x} y={y} dy="-0.55em" style={{ fill: primaryColor, fontSize: 11, fontWeight: 700 }}>
+                {chromatic}
+              </tspan>
+              <tspan x={x} dy="1.2em" style={{ fill: secondaryColor, fontSize: 9 }}>
+                {key}
+              </tspan>
+            </text>
+          )
+        })}
+    </g>
+  )
+}
 
 const arcPath = ({ startAngle, endAngle, innerRadius, outerRadius }) => {
   const la = endAngle - startAngle > Math.PI ? 1 : 0
@@ -121,7 +127,7 @@ const CircleOfFifths = ({ camelotKey, onKeyChange }) => {
   }, [onKeyChange])
 
   return (
-    <CircleContext.Provider value={{ camelotKey }}>
+    <CircleContext.Provider value={{ camelotKey, compatibleKeys }}>
       <div className="CircleOfFifths">
         <ResponsiveSunburst
           data={SUNBURST_DATA}
@@ -139,6 +145,7 @@ const CircleOfFifths = ({ camelotKey, onKeyChange }) => {
           layers={STABLE_LAYERS}
           animate={false}
           isInteractive={true}
+          tooltip={() => <></>}
         />
       </div>
     </CircleContext.Provider>
