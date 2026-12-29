@@ -20,7 +20,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     await expect(header).toContainText('1A');
     
     // Take a screenshot of the default state
-    await expect(page).toHaveScreenshot('camelot-output-default.png');
+    await expect(page).toHaveScreenshot('camelot-output-default.png', { fullPage: true });
   });
 
   test('should render table with segment colors for key 12A', async ({ page }) => {
@@ -40,7 +40,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     await expect(segmentCells).not.toHaveCount(0);
     
     // Take a full page screenshot
-    await expect(page).toHaveScreenshot('camelot-output-key-12a.png');
+    await expect(page).toHaveScreenshot('camelot-output-key-12a.png', { fullPage: true });
   });
 
   test('should render table with segment colors for key 1A', async ({ page }) => {
@@ -56,7 +56,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     await expect(table).toBeVisible();
     
     // Take a screenshot
-    await expect(page).toHaveScreenshot('camelot-output-key-1a.png');
+    await expect(page).toHaveScreenshot('camelot-output-key-1a.png', { fullPage: true });
   });
 
   test('should render table with segment colors for key 6B', async ({ page }) => {
@@ -72,7 +72,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     await expect(table).toBeVisible();
     
     // Take a screenshot
-    await expect(page).toHaveScreenshot('camelot-output-key-6b.png');
+    await expect(page).toHaveScreenshot('camelot-output-key-6b.png', { fullPage: true });
   });
 
   test('all result rows should have colored segment cells', async ({ page }) => {
@@ -100,7 +100,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     }
     
     // Take a full screenshot showing all result rows
-    await expect(page).toHaveScreenshot('camelot-output-all-results.png');
+    await expect(page).toHaveScreenshot('camelot-output-all-results.png', { fullPage: true });
   });
 
   test('should maintain color consistency across different keys', async ({ page }) => {
@@ -117,7 +117,7 @@ test.describe('CamelotOutput Visual Tests', () => {
     const firstCellClasses = await firstCell.getAttribute('class');
     
     // Take a screenshot
-    await expect(page).toHaveScreenshot('camelot-output-key-2b.png');
+    await expect(page).toHaveScreenshot('camelot-output-key-2b.png', { fullPage: true });
     
     // Verify the cell has a valid segment class
     expect(firstCellClasses).toMatch(/segment-\d+[AB]/);
