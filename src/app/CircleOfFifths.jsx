@@ -53,8 +53,10 @@ const arcPath = ({ startAngle, endAngle, innerRadius, outerRadius }) => {
 
 // Single layer for both arc fills and selection border — both update in one render pass,
 // eliminating the flicker that occurred when the colors prop and ActiveBorderLayer updated separately.
+// The selection outline is drawn last so neighbouring segments cannot paint over it.
 const HighlightAndFillLayer = ({ nodes, centerX, centerY }) => {
   const { camelotKey, compatibleKeys, onKeyChange } = useContext(CircleContext)
+  const activeNode = nodes.find(n => n.data?.camelotKey === camelotKey)
 
   return (
     <g transform={`translate(${centerX},${centerY})`}>
@@ -63,7 +65,6 @@ const HighlightAndFillLayer = ({ nodes, centerX, centerY }) => {
         .map(node => {
           const key = node.data?.camelotKey
           if (!key) return null
-          const isActive = key === camelotKey
           const isCompatible = !compatibleKeys || compatibleKeys.has(key)
           const fill = isCompatible ? (SEGMENT_COLORS[key] ?? GRAY) : GRAY
 
@@ -72,13 +73,35 @@ const HighlightAndFillLayer = ({ nodes, centerX, centerY }) => {
               key={key}
               d={arcPath(node.arc)}
               fill={fill}
-              stroke={isActive ? 'white' : 'rgba(0,0,0,0.2)'}
-              strokeWidth={isActive ? 3 : 1}
+              stroke="rgba(0,0,0,0.2)"
+              strokeWidth={1}
               style={{ cursor: 'pointer' }}
               onClick={() => onKeyChange(key)}
             />
           )
         })}
+      {activeNode && (
+        <>
+          {/* SVG filter rather than CSS filter, which Safari ignores on shapes inside an SVG.
+              The enlarged region keeps the glow from being clipped. */}
+          <filter id="active-segment-glow" x="-50%" y="-50%" width="200%" height="200%">
+            {/* A shadow with no offset glows both inside and outside the stroke */}
+            <feDropShadow
+              dx="0"
+              dy="0"
+              stdDeviation="5"
+              style={{ floodColor: `hsl(from ${SEGMENT_COLORS[camelotKey]} h 100% 55%)` }}
+            />
+          </filter>
+          <path
+            d={arcPath(activeNode.arc)}
+            fill="none"
+            strokeWidth={2}
+            filter="url(#active-segment-glow)"
+            style={{ pointerEvents: 'none', stroke: `hsl(from ${SEGMENT_COLORS[camelotKey]} h 100% 45%)` }}
+          />
+        </>
+      )}
     </g>
   )
 }
