@@ -1,16 +1,22 @@
 {
   "name": "harmonic-mixing",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "test": "jest"
+    "test": "jest",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots",
+    "test:visual:debug": "playwright test --debug",
+    "test:visual:ui": "playwright test --ui"
   },
   "dependencies": {
+    "@nivo/core": "^0.99.0",
+    "@nivo/sunburst": "^0.99.0",
     "bootstrap": "^4.6.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
@@ -20,6 +26,8 @@
   "devDependencies": {
     "@babel/preset-env": "^7.24.0",
     "@babel/preset-react": "^7.23.3",
+    "@babel/preset-typescript": "^7.29.17",
+    "@playwright/test": "^1.60.0",
     "@testing-library/jest-dom": "^6.4.2",
     "@testing-library/react": "^14",
     "@types/jest": "^29.5.12",
@@ -48,6 +56,10 @@
       "!**/react-app-env.d.ts",
       "!**/registerServiceWorker.js",
       "!**/node_modules/"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "\\.visual\\.spec\\.ts$"
     ],
     "testEnvironment": "jsdom",
     "moduleNameMapper": {

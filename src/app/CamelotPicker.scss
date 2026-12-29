@@ -33,6 +33,15 @@
     grid-column: span 1;
   }
 
+  // Equal widths keep both number rows aligned, whatever the label length
+  &.btn-group > .btn {
+    flex: 1 1 0;
+    // Bootstrap's large button padding would otherwise force uneven widths on phones
+    min-width: 0;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+
   &.middle > .btn {
     border-radius: 0;
   }
