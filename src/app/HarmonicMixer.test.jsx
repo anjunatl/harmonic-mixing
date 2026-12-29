@@ -17,7 +17,12 @@ describe('Harmonic mixer', () => {
   test('picking 1A will show the results for camelot key 1A', async () => {
     const { container } = render(<HarmonicMixer />)
     
-    fireEvent.click( screen.getByText('1') )
+    // 1A is selected by default, so move to another key first to prove the clicks take effect
+    fireEvent.click( container.querySelector('button[camelotnumber="6"]') )
+    fireEvent.click( screen.getByText('Major') )
+    expect( screen.getByTestId('output-mix-relative') ).toHaveTextContent('6A')
+
+    fireEvent.click( container.querySelector('button[camelotnumber="1"]') )
     fireEvent.click( screen.getByText('Minor') )
 
     expect( await screen.findByText('Relative key') ).toBeVisible()

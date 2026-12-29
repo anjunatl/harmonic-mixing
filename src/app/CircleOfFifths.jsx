@@ -1,5 +1,6 @@
-import React, { useMemo, useCallback, createContext, useContext } from 'react'
+import React, { useMemo, createContext, useContext } from 'react'
 import { ResponsiveSunburst } from '@nivo/sunburst'
+import { useKeyContext } from './KeyContext'
 import CamelotMixer from './CamelotMixer'
 import NoteMapping from './NoteMapping'
 import './CircleOfFifths.scss'
@@ -33,12 +34,54 @@ const SUNBURST_DATA = {
   }),
 }
 
-// Context lets module-level layer components read the active key without
-// rebuilding the layers array on every key change (which causes remounting).
-const CircleContext = createContext({ camelotKey: null, compatibleKeys: null })
+// CircleContext passes the active key, compatible keys, and click handler into
+// module-level layer components (which can't receive arbitrary props from Nivo).
+const CircleContext = createContext({ camelotKey: null, compatibleKeys: null, onKeyChange: null })
 
-// Nivo renders custom layers outside its centered <g>, so we need centerX/centerY
-// to translate back into the correct coordinate space.
+const arcPath = ({ startAngle, endAngle, innerRadius, outerRadius }) => {
+  const la = endAngle - startAngle > Math.PI ? 1 : 0
+  const x1 = Math.sin(startAngle) * outerRadius
+  const y1 = -Math.cos(startAngle) * outerRadius
+  const x2 = Math.sin(endAngle) * outerRadius
+  const y2 = -Math.cos(endAngle) * outerRadius
+  const x3 = Math.sin(endAngle) * innerRadius
+  const y3 = -Math.cos(endAngle) * innerRadius
+  const x4 = Math.sin(startAngle) * innerRadius
+  const y4 = -Math.cos(startAngle) * innerRadius
+  return `M ${x1} ${y1} A ${outerRadius} ${outerRadius} 0 ${la} 1 ${x2} ${y2} L ${x3} ${y3} A ${innerRadius} ${innerRadius} 0 ${la} 0 ${x4} ${y4} Z`
+}
+
+// Single layer for both arc fills and selection border — both update in one render pass,
+// eliminating the flicker that occurred when the colors prop and ActiveBorderLayer updated separately.
+const HighlightAndFillLayer = ({ nodes, centerX, centerY }) => {
+  const { camelotKey, compatibleKeys, onKeyChange } = useContext(CircleContext)
+
+  return (
+    <g transform={`translate(${centerX},${centerY})`}>
+      {nodes
+        .filter(n => n.depth > 0)
+        .map(node => {
+          const key = node.data?.camelotKey
+          if (!key) return null
+          const isActive = key === camelotKey
+          const isCompatible = !compatibleKeys || compatibleKeys.has(key)
+          const fill = isCompatible ? (SEGMENT_COLORS[key] ?? GRAY) : GRAY
+
+          return (
+            <path
+              key={key}
+              d={arcPath(node.arc)}
+              fill={fill}
+              stroke={isActive ? 'white' : 'rgba(0,0,0,0.2)'}
+              strokeWidth={isActive ? 3 : 1}
+              style={{ cursor: 'pointer' }}
+              onClick={() => onKeyChange(key)}
+            />
+          )
+        })}
+    </g>
+  )
+}
 
 const LabelsLayer = ({ nodes, centerX, centerY }) => {
   const { compatibleKeys } = useContext(CircleContext)
@@ -73,40 +116,11 @@ const LabelsLayer = ({ nodes, centerX, centerY }) => {
   )
 }
 
-const arcPath = ({ startAngle, endAngle, innerRadius, outerRadius }) => {
-  const la = endAngle - startAngle > Math.PI ? 1 : 0
-  const x1 = Math.sin(startAngle) * outerRadius
-  const y1 = -Math.cos(startAngle) * outerRadius
-  const x2 = Math.sin(endAngle) * outerRadius
-  const y2 = -Math.cos(endAngle) * outerRadius
-  const x3 = Math.sin(endAngle) * innerRadius
-  const y3 = -Math.cos(endAngle) * innerRadius
-  const x4 = Math.sin(startAngle) * innerRadius
-  const y4 = -Math.cos(startAngle) * innerRadius
-  return `M ${x1} ${y1} A ${outerRadius} ${outerRadius} 0 ${la} 1 ${x2} ${y2} L ${x3} ${y3} A ${innerRadius} ${innerRadius} 0 ${la} 0 ${x4} ${y4} Z`
-}
+const STABLE_LAYERS = [HighlightAndFillLayer, LabelsLayer]
 
-const ActiveBorderLayer = ({ nodes, centerX, centerY }) => {
-  const { camelotKey } = useContext(CircleContext)
-  if (!camelotKey) return null
-  const active = nodes.find(n => n.data?.camelotKey === camelotKey)
-  if (!active) return null
-  return (
-    <g transform={`translate(${centerX},${centerY})`}>
-      <path
-        d={arcPath(active.arc)}
-        fill="none"
-        stroke="white"
-        strokeWidth={3}
-        style={{ pointerEvents: 'none' }}
-      />
-    </g>
-  )
-}
+const CircleOfFifths = () => {
+  const { camelotKey, onKeyChange } = useKeyContext()
 
-const STABLE_LAYERS = ['arcs', ActiveBorderLayer, LabelsLayer]
-
-const CircleOfFifths = ({ camelotKey, onKeyChange }) => {
   const compatibleKeys = useMemo(() => {
     if (!camelotKey) return null
     const mixes = CamelotMixer.getMixesFor(camelotKey)
@@ -115,19 +129,13 @@ const CircleOfFifths = ({ camelotKey, onKeyChange }) => {
     return keys
   }, [camelotKey])
 
-  const getColor = useCallback((node) => {
-    const key = node.data?.camelotKey
-    if (!key) return 'transparent'
-    if (!compatibleKeys) return SEGMENT_COLORS[key] ?? GRAY
-    return compatibleKeys.has(key) ? SEGMENT_COLORS[key] : GRAY
-  }, [compatibleKeys])
-
-  const handleClick = useCallback((node) => {
-    if (node.data?.camelotKey) onKeyChange(node.data.camelotKey)
-  }, [onKeyChange])
+  const circleContextValue = useMemo(
+    () => ({ camelotKey, compatibleKeys, onKeyChange }),
+    [camelotKey, compatibleKeys, onKeyChange]
+  )
 
   return (
-    <CircleContext.Provider value={{ camelotKey, compatibleKeys }}>
+    <CircleContext.Provider value={circleContextValue}>
       <div className="CircleOfFifths">
         <ResponsiveSunburst
           data={SUNBURST_DATA}
@@ -135,17 +143,12 @@ const CircleOfFifths = ({ camelotKey, onKeyChange }) => {
           value="value"
           margin={{ top: 10, right: 10, bottom: 10, left: 10 }}
           cornerRadius={0}
-          borderWidth={1}
-          borderColor="rgba(0,0,0,0.2)"
-          colors={getColor}
-          inheritColorFromParent={false}
           enableArcLabels={false}
           enableArcLinkLabels={false}
-          onClick={handleClick}
           layers={STABLE_LAYERS}
           animate={false}
-          isInteractive={true}
-          tooltip={() => <></>}
+          isInteractive={false}
+          tooltip={() => (<></>)}
         />
       </div>
     </CircleContext.Provider>
