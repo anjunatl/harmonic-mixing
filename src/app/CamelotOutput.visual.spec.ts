@@ -9,18 +9,18 @@ const chooseKey = async (page: Page, key: string) => {
 };
 
 test.describe('CamelotOutput Visual Tests', () => {
-  test('should render empty state correctly', async ({ page }) => {
+  test('should show key 1A by default', async ({ page }) => {
     await page.goto('/');
     
     // Wait for the app to load
     await page.waitForSelector('.HarmonicMixer');
     
-    // Output is not rendered until a key is selected
-    const output = page.locator('.CamelotOutput');
-    await expect(output).toHaveCount(0);
+    // 1A is selected on load, so the output renders without any clicks
+    const header = page.locator('.CamelotOutput th').first();
+    await expect(header).toContainText('1A');
     
-    // Take a screenshot of the empty state
-    await expect(page).toHaveScreenshot('camelot-output-empty.png');
+    // Take a screenshot of the default state
+    await expect(page).toHaveScreenshot('camelot-output-default.png');
   });
 
   test('should render table with segment colors for key 12A', async ({ page }) => {
